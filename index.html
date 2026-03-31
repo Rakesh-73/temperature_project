@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Temperature</title>
+</head>
+<body>
+
+<h2>Live Temperature</h2>
+
+<a href="/logout">Logout</a>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<canvas id="chart" width="400" height="200"></canvas>
+
+<script>
+let chart;
+
+function loadData() {
+    fetch('/get-data?nocache=' + new Date().getTime())
+    .then(res => res.json())
+    .then(data => {
+
+        if (chart) {
+            chart.data.labels = data.map((_, i) => i + 1);
+            chart.data.datasets[0].data = data;
+            chart.update();
+        } else {
+            const ctx = document.getElementById('chart').getContext('2d');
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.map((_, i) => i + 1),
+                    datasets: [{
+                        label: 'Temperature',
+                        data: data
+                    }]
+                }
+            });
+        }
+    });
+}
+
+loadData();
+setInterval(loadData, 3000);
+</script>
+
+</body>
+</html>
